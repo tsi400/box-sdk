@@ -6,14 +6,32 @@ Used by [myLMS](https://github.com/tsi400/myLMS) and [myJarvis](https://github.c
 
 ## Install
 
-```bash
-# Configure pnpm/npm to read @tsi400 from GitHub Packages (one-time, per machine or per repo):
-echo "@tsi400:registry=https://npm.pkg.github.com" >> ~/.npmrc
+GitHub Packages requires authentication for npm package reads (even public ones), so consumers need a GitHub PAT with `read:packages` scope in their `.npmrc`:
 
+```bash
+# ~/.npmrc (one-time, per machine)
+@tsi400:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=ghp_your_personal_access_token
+```
+
+Then:
+
+```bash
 pnpm add @tsi400/box-sdk
 ```
 
-The package is published publicly on GitHub Packages — no auth token required to install.
+In CI, use the built-in `GITHUB_TOKEN` instead of a PAT:
+
+```yaml
+- uses: actions/setup-node@v4
+  with:
+    node-version: "22"
+    registry-url: "https://npm.pkg.github.com"
+    scope: "@tsi400"
+- run: pnpm install
+  env:
+    NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+```
 
 ## Quick start
 
